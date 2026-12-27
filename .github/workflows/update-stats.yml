@@ -1,0 +1,40 @@
+name: Update GitHub Stats
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update stats and regenerate SVGs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/build_svg.py --update-stats --username "${{ github.repository_owner }}"
+
+      - name: Commit and push changes
+        run: |
+          if [ -n "$(git status --porcelain -- dark_mode.svg light_mode.svg assets/stats_cache.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dark_mode.svg light_mode.svg assets/stats_cache.json
+            git commit -m "chore: update GitHub profile stats"
+            git push
+          else
+            echo "No changes to commit."
+          fi

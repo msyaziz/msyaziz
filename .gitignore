@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+photos/*
+!photos/README.md
